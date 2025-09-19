@@ -1,0 +1,2176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Trip Splitter (Supabase)</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #4361ee;
+      --primary-light: #4895ef;
+      --secondary: #3a0ca3;
+      --accent: #f72585;
+      --success: #4cc9f0;
+      --warning: #f9c74f;
+      --danger: #f94144;
+      --light: #f8f9fa;
+      --dark: #212529;
+      --gray: #6c757d;
+      --gray-light: #e9ecef;
+      --border-radius: 12px;
+      --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --transition: all 0.3s ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: #f5f7ff;
+      color: var(--dark);
+      line-height: 1.6;
+      padding: 0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 15px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 15px 0;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 0 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .logo i {
+      font-size: 22px;
+    }
+
+    h1, h2, h3, h4 {
+      margin-bottom: 12px;
+      font-weight: 600;
+    }
+
+    h2 {
+      color: var(--secondary);
+      font-size: 20px;
+    }
+
+    h3 {
+      color: var(--primary);
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h3 i {
+      color: var(--primary-light);
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.1);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    input, select, button, textarea {
+      padding: 14px 16px;
+      border: 1px solid var(--gray-light);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 16px;
+      transition: var(--transition);
+      width: 100%;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+    }
+
+    button {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: var(--transition);
+      width: auto;
+    }
+
+    button:hover {
+      background-color: var(--secondary);
+      transform: translateY(-2px);
+    }
+
+    button.secondary {
+      background-color: var(--gray-light);
+      color: var(--dark);
+    }
+
+    button.secondary:hover {
+      background-color: #dcdcdc;
+    }
+
+    button.danger {
+      background-color: var(--danger);
+    }
+
+    button.danger:hover {
+      background-color: #d90429;
+    }
+
+    button.success {
+      background-color: var(--success);
+    }
+
+    button.success:hover {
+      background-color: #3a86ff;
+    }
+
+    .btn-sm {
+      padding: 10px 14px;
+      font-size: 14px;
+    }
+
+    .btn-icon {
+      padding: 10px;
+      width: 40px;
+      height: 40px;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin-top: 12px;
+      box-shadow: 0 0 0 1px var(--gray-light);
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+    }
+
+    thead {
+      background-color: var(--primary-light);
+      color: white;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    tbody tr:last-child {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: rgba(67, 97, 238, 0.05);
+    }
+
+    .muted {
+      color: var(--gray);
+      font-size: 13px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .pill.equal {
+      background-color: #e6f7ff;
+      color: #1890ff;
+    }
+
+    .pill.shares {
+      background-color: #f6ffed;
+      color: #52c41a;
+    }
+
+    .pill.percent {
+      background-color: #fff7e6;
+      color: #fa8c16;
+    }
+
+    .pill.exact {
+      background-color: #f9f0ff;
+      color: #722ed1;
+    }
+
+    .balance-positive {
+      color: #2ecc71;
+      font-weight: 500;
+    }
+
+    .balance-negative {
+      color: var(--danger);
+      font-weight: 500;
+    }
+
+    .settlement-item {
+      background-color: #f8f9fa;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-left: 4px solid var(--success);
+    }
+
+    .participant-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .participant-item {
+      background-color: var(--gray-light);
+      padding: 8px 14px;
+      border-radius: 100px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .participant-item button {
+      background: none;
+      border: none;
+      color: var(--gray);
+      padding: 0;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+    }
+
+    .participant-item button:hover {
+      background-color: rgba(0, 0, 0, 0.1);
+      color: var(--danger);
+    }
+
+    .split-controls {
+      background-color: #f8f9fa;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 12px;
+    }
+
+    .split-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 0;
+    }
+
+    .split-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .split-row label {
+      min-width: 100px;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .split-row input {
+      flex: 1;
+    }
+
+    .summary-box {
+      background-color: white;
+      padding: 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      border-left: 4px solid var(--primary);
+      font-size: 14px;
+    }
+
+    .trip-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background-color: white;
+      padding: 12px 14px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .trip-selector select {
+      flex: 1;
+    }
+
+    .section-tabs {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tab-btn {
+      background-color: white;
+      padding: 12px 18px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      white-space: nowrap;
+      box-shadow: var(--shadow);
+      font-size: 14px;
+    }
+
+    .tab-btn.active {
+      background-color: var(--primary);
+      color: white;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .stat-box {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 16px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 6px 0;
+      color: var(--primary);
+    }
+
+    .stat-label {
+      color: var(--gray);
+      font-size: 13px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    /* Settlement Cards */
+    .settlement-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .settlement-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      border-top: 4px solid var(--success);
+    }
+
+    .settlement-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .settlement-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .settlement-amount {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    .settlement-parties {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 8px 0;
+    }
+
+    .settlement-from, .settlement-to {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex: 1;
+    }
+
+    .party-avatar {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .party-name {
+      font-weight: 500;
+      font-size: 13px;
+    }
+
+    .settlement-arrow {
+      margin: 0 12px;
+      color: var(--gray);
+      font-size: 18px;
+    }
+
+    .settlement-footer {
+      margin-top: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--gray-light);
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    /* Action buttons */
+    .action-buttons {
+      display: flex;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 15px;
+    }
+
+    .modal-content {
+      background-color: white;
+      border-radius: var(--border-radius);
+      padding: 20px;
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--gray-light);
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      font-size: 22px;
+      cursor: pointer;
+      color: var(--gray);
+    }
+
+    /* Trip Cards */
+    .trip-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .trip-card {
+      background: white;
+      border-radius: var(--border-radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      border-left: 4px solid var(--primary);
+    }
+
+    .trip-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .trip-card-name {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--secondary);
+    }
+
+    .trip-card-currency {
+      font-size: 13px;
+      color: var(--gray);
+      background: var(--gray-light);
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .trip-card-details {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    .trip-card-stat {
+      text-align: center;
+    }
+
+    .trip-card-value {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--primary);
+    }
+
+    .trip-card-label {
+      font-size: 12px;
+      color: var(--gray);
+    }
+
+    /* Login Form */
+    .login-form {
+      max-width: 400px;
+      margin: 40px auto;
+      padding: 20px;
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: var(--shadow);
+    }
+
+    .login-form h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .login-form input {
+      margin-bottom: 15px;
+    }
+
+    /* Loading spinner */
+    .spinner {
+      border: 3px solid var(--gray-light);
+      border-top: 3px solid var(--primary);
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      animation: spin 1s linear infinite;
+      margin: 20px auto;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @media (max-width: 768px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .section-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+      }
+
+      .settlement-cards {
+        grid-template-columns: 1fr;
+      }
+
+      .trip-cards {
+        grid-template-columns: 1fr;
+      }
+
+      table {
+        font-size: 13px;
+      }
+
+      th, td {
+        padding: 8px 10px;
+      }
+    }
+
+    .notification {
+      position: fixed;
+      top: 20px;
+      right: 15px;
+      padding: 14px 20px;
+      background-color: white;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 1000;
+      transform: translateX(120%);
+      transition: transform 0.3s ease;
+      max-width: 300px;
+    }
+
+    .notification.show {
+      transform: translateX(0);
+    }
+
+    .notification.success {
+      border-left: 4px solid var(--success);
+    }
+
+    .notification.error {
+      border-left: 4px solid var(--danger);
+    }
+
+    .export-import {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .file-input-wrapper {
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+      cursor: pointer;
+    }
+
+    .file-input-wrapper input[type=file] {
+      position: absolute;
+      left: 0;
+      top: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .file-input-btn {
+      background-color: var(--gray-light);
+      color: var(--dark);
+      padding: 12px 14px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <div class="logo">
+        <i class="fas fa-receipt"></i>
+        <span>Trip Splitter</span>
+      </div>
+      <button id="logoutBtn" class="btn-sm danger" style="display: none;"><i class="fas fa-sign-out-alt"></i> Logout</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <div id="loginSection" class="login-form">
+      <h2><i class="fas fa-sign-in-alt"></i> Login to Trip Splitter</h2>
+      <input type="email" id="loginEmail" placeholder="Email" />
+      <input type="password" id="loginPassword" placeholder="Password" />
+      <button id="loginBtn" class="success"><i class="fas fa-sign-in-alt"></i> Login</button>
+      <p class="muted" style="text-align: center; margin-top: 15px;">
+        Don't have an account? <a href="#" id="showRegister">Register</a>
+      </p>
+    </div>
+
+    <div id="registerSection" class="login-form" style="display: none;">
+      <h2><i class="fas fa-user-plus"></i> Create Account</h2>
+      <input type="text" id="registerName" placeholder="Full Name" />
+      <input type="email" id="registerEmail" placeholder="Email" />
+      <input type="password" id="registerPassword" placeholder="Password" />
+      <button id="registerBtn" class="success"><i class="fas fa-user-plus"></i> Register</button>
+      <p class="muted" style="text-align: center; margin-top: 15px;">
+        Already have an account? <a href="#" id="showLogin">Login</a>
+      </p>
+    </div>
+
+    <div id="appContent" style="display: none;">
+      <div class="trip-selector">
+        <select id="tripSelect"></select>
+        <button id="deleteTripBtn" class="btn-sm danger"><i class="fas fa-trash"></i> Delete</button>
+      </div>
+
+      <div class="section-tabs">
+        <div class="tab-btn active" data-tab="overview"><i class="fas fa-chart-pie"></i> Overview</div>
+        <div class="tab-btn" data-tab="trips"><i class="fas fa-suitcase"></i> My Trips</div>
+        <div class="tab-btn" data-tab="expenses"><i class="fas fa-money-bill-wave"></i> Expenses</div>
+        <div class="tab-btn" data-tab="participants"><i class="fas fa-users"></i> People</div>
+        <div class="tab-btn" data-tab="balances"><i class="fas fa-scale-balanced"></i> Balances</div>
+      </div>
+
+      <div id="overview-tab" class="tab-content active">
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Total Expenses</div>
+            <div class="stat-value" id="total-expenses">0.00</div>
+            <div class="muted" id="expenses-count">0 expenses</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Participants</div>
+            <div class="stat-value" id="participants-count">0</div>
+            <div class="muted">in this trip</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Outstanding</div>
+            <div class="stat-value" id="outstanding-amount">0.00</div>
+            <div class="muted">to be settled</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-plus-circle"></i> Create New Trip</h3>
+          <div class="row">
+            <input id="tripName" placeholder="Trip name (e.g., Goa Sep 2025)" />
+            <input id="tripCurrency" placeholder="Currency (e.g., INR)" />
+            <button id="addTripBtn" class="success"><i class="fas fa-plus"></i> Add Trip</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-receipt"></i> Recent Expenses</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Description</th><th>Amount</th><th>Payer</th><th>Type</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="recent-expenses">
+              <tr><td colspan="6" style="text-align: center;">No expenses yet</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="trips-tab" class="tab-content">
+        <div class="card">
+          <h3><i class="fas fa-suitcase"></i> My Trips</h3>
+          <div class="trip-cards" id="tripsList"></div>
+        </div>
+      </div>
+
+      <div id="expenses-tab" class="tab-content">
+        <div class="card">
+          <h3><i class="fas fa-plus-circle"></i> Add Expense</h3>
+          <div class="grid">
+            <input id="expDesc" placeholder="Description (e.g., Lunch)" />
+            <input id="expAmt" type="number" step="0.01" placeholder="Amount" />
+            <input id="expDate" type="date" />
+            <select id="expPayer"></select>
+            <select id="expSplitType">
+              <option value="equal">Equal Split</option>
+              <option value="shares">By Shares</option>
+              <option value="percent">By Percentage</option>
+              <option value="exact">Exact Amounts</option>
+            </select>
+            <input id="expCategory" placeholder="Category (optional)" />
+            <input id="expNote" placeholder="Notes (optional)" />
+          </div>
+          <div class="split-controls">
+            <div class="muted">Enter split per participant based on selected type.</div>
+            <div id="splitRows"></div>
+            <div id="splitSummary" class="summary-box"></div>
+          </div>
+          <div class="row">
+            <button id="addExpenseBtn" class="success"><i class="fas fa-check"></i> Add Expense</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3><i class="fas fa-history"></i> All Expenses</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th><th>Description</th><th>Amount</th><th>Payer</th><th>Type</th><th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="expensesTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="participants-tab" class="tab-content">
+        <div class="card">
+          <h3><i class="fas fa-user-plus"></i> Add Participant</h3>
+          <div class="row">
+            <input id="participantName" placeholder="Participant name" />
+            <button id="addParticipantBtn" class="success"><i class="fas fa-plus"></i> Add</button>
+          </div>
+          <div class="participant-list" id="participantsList"></div>
+        </div>
+      </div>
+
+      <div id="balances-tab" class="tab-content">
+        <div class="card">
+          <h3><i class="fas fa-scale-balanced"></i> Balances</h3>
+          <ul id="balancesList"></ul>
+          
+          <h4><i class="fas fa-hand-holding-usd"></i> Suggested Settlements</h4>
+          <div class="settlement-cards" id="settlementCards"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Expense Modal -->
+  <div id="editExpenseModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-edit"></i> Edit Expense</h3>
+        <button class="modal-close">&times;</button>
+      </div>
+      <div class="grid">
+        <input id="editExpDesc" placeholder="Description (e.g., Lunch)" />
+        <input id="editExpAmt" type="number" step="0.01" placeholder="Amount" />
+        <input id="editExpDate" type="date" />
+        <select id="editExpPayer"></select>
+        <select id="editExpSplitType">
+          <option value="equal">Equal Split</option>
+          <option value="shares">By Shares</option>
+          <option value="percent">By Percentage</option>
+          <option value="exact">Exact Amounts</option>
+        </select>
+        <input id="editExpCategory" placeholder="Category (optional)" />
+        <input id="editExpNote" placeholder="Notes (optional)" />
+      </div>
+      <div class="split-controls">
+        <div class="muted">Enter split per participant based on selected type.</div>
+        <div id="editSplitRows"></div>
+        <div id="editSplitSummary" class="summary-box"></div>
+      </div>
+      <div class="row">
+        <button id="saveExpenseBtn" class="success"><i class="fas fa-save"></i> Save Changes</button>
+        <button id="closeModalBtn" class="secondary"><i class="fas fa-times"></i> Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notification" class="notification">
+    <i class="fas fa-check-circle"></i>
+    <div class="notification-content">Operation completed successfully</div>
+  </div>
+
+  <script>
+    // Supabase configuration - Replace with your Supabase URL and Key
+    const SUPABASE_URL = 'https://vydqnginpfmbufpboqgb.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5ZHFuZ2lucGZtYnVmcGJvcWdiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTgyNzg5MjQsImV4cCI6MjA3Mzg1NDkyNH0.wi8vjgmYgbcxfLyplZ2yDeeWQatoIcTIBIjg0PpvzKM';
+    
+    const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentUser = null;
+    let currentTripId = null;
+    let editingExpenseId = null;
+    let state = {
+      trips: [],
+      participants: {},
+      expenses: {}
+    };
+
+    function showNotification(message, type = "success") {
+      const notification = document.getElementById("notification");
+      notification.className = `notification ${type}`;
+      notification.querySelector(".notification-content").textContent = message;
+      
+      const icon = notification.querySelector("i");
+      icon.className = type === "success" ? "fas fa-check-circle" : "fas fa-exclamation-circle";
+      
+      notification.classList.add("show");
+      
+      setTimeout(() => {
+        notification.classList.remove("show");
+      }, 3000);
+    }
+
+    function id() { return Math.random().toString(36).slice(2, 10); }
+
+    // Authentication functions
+    async function login(email, password) {
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+        
+        if (error) throw error;
+        
+        currentUser = data.user;
+        showNotification("Login successful!");
+        loadUserData();
+        return true;
+      } catch (error) {
+        showNotification(error.message, "error");
+        return false;
+      }
+    }
+
+    async function register(name, email, password) {
+      try {
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              full_name: name
+            }
+          }
+        });
+        
+        if (error) throw error;
+        
+        showNotification("Registration successful! Please check your email for verification.");
+        showLoginForm();
+        return true;
+      } catch (error) {
+        showNotification(error.message, "error");
+        return false;
+      }
+    }
+
+    async function logout() {
+      try {
+        const { error } = await supabase.auth.signOut();
+        if (error) throw error;
+        
+        currentUser = null;
+        state = { trips: [], participants: {}, expenses: {} };
+        showLoginUI();
+        showNotification("Logged out successfully");
+      } catch (error) {
+        showNotification(error.message, "error");
+      }
+    }
+
+    function showLoginUI() {
+      document.getElementById("loginSection").style.display = "block";
+      document.getElementById("registerSection").style.display = "none";
+      document.getElementById("appContent").style.display = "none";
+      document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    function showAppUI() {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("registerSection").style.display = "none";
+      document.getElementById("appContent").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "block";
+    }
+
+    function showLoginForm() {
+      document.getElementById("loginSection").style.display = "block";
+      document.getElementById("registerSection").style.display = "none";
+    }
+
+    function showRegisterForm() {
+      document.getElementById("loginSection").style.display = "none";
+      document.getElementById("registerSection").style.display = "block";
+    }
+
+    // Data functions
+    async function loadUserData() {
+      if (!currentUser) return;
+      
+      showAppUI();
+      
+      // Load trips
+      const { data: trips, error: tripsError } = await supabase
+        .from('trips')
+        .select('*')
+        .eq('user_id', currentUser.id)
+        .order('created_at', { ascending: false });
+      
+      if (tripsError) {
+        showNotification("Error loading trips: " + tripsError.message, "error");
+      } else {
+        state.trips = trips || [];
+      }
+      
+      // Load participants and expenses for each trip
+      for (const trip of state.trips) {
+        const { data: participants, error: partsError } = await supabase
+          .from('participants')
+          .select('*')
+          .eq('trip_id', trip.id)
+          .order('created_at');
+        
+        if (!partsError) {
+          state.participants[trip.id] = participants || [];
+        }
+        
+        const { data: expenses, error: expensesError } = await supabase
+          .from('expenses')
+          .select('*')
+          .eq('trip_id', trip.id)
+          .order('date', { ascending: false });
+        
+        if (!expensesError) {
+          state.expenses[trip.id] = expenses || [];
+        }
+      }
+      
+      refreshTripSelect();
+      refreshTripsUI();
+      refreshOverview();
+    }
+
+    async function addTrip(name, currency) {
+      if (!currentUser) return;
+      
+      try {
+        const newTrip = {
+          name,
+          currency: currency || "INR",
+          user_id: currentUser.id
+        };
+        
+        const { data, error } = await supabase
+          .from('trips')
+          .insert(newTrip)
+          .select()
+          .single();
+        
+        if (error) throw error;
+        
+        state.trips.push(data);
+        state.participants[data.id] = [];
+        state.expenses[data.id] = [];
+        
+        saveState();
+        refreshTripSelect();
+        refreshTripsUI();
+        refreshOverview();
+        
+        showNotification(`Trip "${name}" created successfully`);
+        
+        document.getElementById("tripName").value = "";
+        document.getElementById("tripCurrency").value = "";
+        
+        return data.id;
+      } catch (error) {
+        showNotification("Error creating trip: " + error.message, "error");
+      }
+    }
+
+    async function deleteTrip(tripId) {
+      const trip = state.trips.find(t => t.id === tripId);
+      if (!trip) return;
+      
+      if (confirm(`Are you sure you want to delete the trip "${trip.name}"? This action cannot be undone.`)) {
+        try {
+          // Delete all related data first
+          await supabase
+            .from('expenses')
+            .delete()
+            .eq('trip_id', tripId);
+          
+          await supabase
+            .from('participants')
+            .delete()
+            .eq('trip_id', tripId);
+          
+          // Delete the trip
+          const { error } = await supabase
+            .from('trips')
+            .delete()
+            .eq('id', tripId);
+          
+          if (error) throw error;
+          
+          // Update local state
+          state.trips = state.trips.filter(t => t.id !== tripId);
+          delete state.participants[tripId];
+          delete state.expenses[tripId];
+          
+          saveState();
+          currentTripId = state.trips[0]?.id || null;
+          refreshTripSelect();
+          refreshTripsUI();
+          refreshOverview();
+          
+          showNotification(`Trip "${trip.name}" deleted successfully`);
+        } catch (error) {
+          showNotification("Error deleting trip: " + error.message, "error");
+        }
+      }
+    }
+
+    async function addParticipant(tripId, name) {
+      if (!tripId || !name.trim()) return;
+      
+      try {
+        const newParticipant = {
+          name: name.trim(),
+          trip_id: tripId
+        };
+        
+        const { data, error } = await supabase
+          .from('participants')
+          .insert(newParticipant)
+          .select()
+          .single();
+        
+        if (error) throw error;
+        
+        state.participants[tripId].push(data);
+        saveState();
+        
+        refreshParticipantsUI();
+        refreshSplitRows();
+        refreshBalancesUI();
+        refreshOverview();
+        
+        showNotification(`Participant "${name}" added successfully`);
+        
+        document.getElementById("participantName").value = "";
+        
+        return data.id;
+      } catch (error) {
+        showNotification("Error adding participant: " + error.message, "error");
+      }
+    }
+
+    async function removeParticipant(tripId, participantId) {
+      const participant = state.participants[tripId].find(p => p.id === participantId);
+      if (!participant) return;
+      
+      try {
+        // Check if participant is used in any expenses
+        const expenses = state.expenses[tripId] || [];
+        const isUsed = expenses.some(e => 
+          e.payer_id === participantId || 
+          (e.splits && e.splits.some(s => s.participant_id === participantId))
+        );
+        
+        if (isUsed) {
+          showNotification("Cannot remove participant who is involved in expenses", "error");
+          return;
+        }
+        
+        const { error } = await supabase
+          .from('participants')
+          .delete()
+          .eq('id', participantId);
+        
+        if (error) throw error;
+        
+        state.participants[tripId] = state.participants[tripId].filter(p => p.id !== participantId);
+        saveState();
+        
+        refreshParticipantsUI();
+        refreshSplitRows();
+        refreshBalancesUI();
+        refreshOverview();
+        
+        showNotification(`Participant "${participant.name}" removed successfully`);
+      } catch (error) {
+        showNotification("Error removing participant: " + error.message, "error");
+      }
+    }
+
+    async function addExpense(tripId, expenseData) {
+      try {
+        const newExpense = {
+          ...expenseData,
+          trip_id: tripId
+        };
+        
+        const { data, error } = await supabase
+          .from('expenses')
+          .insert(newExpense)
+          .select()
+          .single();
+        
+        if (error) throw error;
+        
+        state.expenses[tripId].push(data);
+        saveState();
+        
+        refreshExpensesUI();
+        refreshBalancesUI();
+        refreshOverview();
+        
+        showNotification(`Expense "${expenseData.desc}" added successfully`);
+        
+        // Clear form
+        document.getElementById("expDesc").value = "";
+        document.getElementById("expAmt").value = "";
+        document.getElementById("expCategory").value = "";
+        document.getElementById("expNote").value = "";
+        updateSplitSummary();
+        
+        return data.id;
+      } catch (error) {
+        showNotification("Error adding expense: " + error.message, "error");
+      }
+    }
+
+    async function updateExpense(tripId, expenseId, expenseData) {
+      try {
+        const { error } = await supabase
+          .from('expenses')
+          .update(expenseData)
+          .eq('id', expenseId);
+        
+        if (error) throw error;
+        
+        // Update local state
+        const expenseIndex = state.expenses[tripId].findIndex(e => e.id === expenseId);
+        if (expenseIndex !== -1) {
+          state.expenses[tripId][expenseIndex] = { ...expenseData, id: expenseId };
+          saveState();
+        }
+        
+        refreshExpensesUI();
+        refreshBalancesUI();
+        refreshOverview();
+        
+        showNotification(`Expense "${expenseData.desc}" updated successfully`);
+      } catch (error) {
+        showNotification("Error updating expense: " + error.message, "error");
+      }
+    }
+
+    async function deleteExpense(tripId, expenseId) {
+      const expense = state.expenses[tripId].find(e => e.id === expenseId);
+      if (!expense) return;
+      
+      if (confirm(`Are you sure you want to delete the expense "${expense.desc}"?`)) {
+        try {
+          const { error } = await supabase
+            .from('expenses')
+            .delete()
+            .eq('id', expenseId);
+          
+          if (error) throw error;
+          
+          state.expenses[tripId] = state.expenses[tripId].filter(e => e.id !== expenseId);
+          saveState();
+          
+          refreshExpensesUI();
+          refreshBalancesUI();
+          refreshOverview();
+          
+          showNotification(`Expense "${expense.desc}" deleted successfully`);
+        } catch (error) {
+          showNotification("Error deleting expense: " + error.message, "error");
+        }
+      }
+    }
+
+    function saveState() {
+      // With Supabase, we don't need to save to localStorage
+      // This function is kept for compatibility with existing code
+    }
+
+    function computeAllocationsForExpense(tripId, e) {
+      const people = state.participants[tripId] || [];
+      const n = people.length || 1;
+      const alloc = new Map(people.map(p => [p.id, 0]));
+      const type = e.split_type;
+
+      if (type === "equal") {
+        const per = e.amount / n;
+        people.forEach(p => alloc.set(p.id, per));
+      } else if (type === "shares") {
+        const sumShares = (e.splits || []).reduce((s, x) => s + (x.value || 0), 0);
+        const denom = sumShares > 0 ? sumShares : n;
+        (e.splits || []).forEach(x => {
+          alloc.set(x.participant_id, e.amount * ((x.value || 0) / denom));
+        });
+      } else if (type === "percent") {
+        (e.splits || []).forEach(x => {
+          alloc.set(x.participant_id, e.amount * ((x.value || 0) / 100));
+        });
+      } else if (type === "exact") {
+        (e.splits || []).forEach(x => {
+          alloc.set(x.participant_id, (x.value || 0));
+        });
+      }
+
+      return alloc;
+    }
+
+    function computeBalances(tripId) {
+      const participants = state.participants[tripId] || [];
+      const expenses = state.expenses[tripId] || [];
+      const idx = new Map(participants.map((p, i) => [p.id, i]));
+      const bal = Array(participants.length).fill(0);
+
+      expenses.forEach(e => {
+        const payerIndex = idx.get(e.payer_id);
+        if (payerIndex == null) return;
+        const alloc = computeAllocationsForExpense(tripId, e);
+        // Credit payer by amount paid; debit each participant by their allocation
+        participants.forEach((p, i) => {
+          const owed = alloc.get(p.id) || 0;
+          bal[i] -= owed;
+        });
+        bal[payerIndex] += e.amount;
+      });
+
+      return { participants, bal };
+    }
+
+    // Greedy settlement: match largest debtor to largest creditor
+    function greedySettlements(bal, names) {
+      const eps = 1e-6;
+      const creditors = [];
+      const debtors = [];
+      bal.forEach((v, i) => {
+        if (v > eps) creditors.push({ i, v });
+        else if (v < -eps) debtors.push({ i, v: -v });
+      });
+      creditors.sort((a, b) => b.v - a.v);
+      debtors.sort((a, b) => b.v - a.v);
+
+      const res = [];
+      let ci = 0, di = 0;
+      while (ci < creditors.length && di < debtors.length) {
+        const give = Math.min(creditors[ci].v, debtors[di].v);
+        res.push({
+          from: names[debtors[di].i],
+          to: names[creditors[ci].i],
+          amount: give.toFixed(2)
+        });
+        creditors[ci].v -= give;
+        debtors[di].v -= give;
+        if (creditors[ci].v <= eps) ci++;
+        if (debtors[di].v <= eps) di++;
+      }
+      return res;
+    }
+
+    function refreshTripSelect() {
+      const sel = document.getElementById("tripSelect");
+      sel.innerHTML = "";
+      state.trips.forEach(t => {
+        const opt = document.createElement("option");
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${t.currency})`;
+        sel.appendChild(opt);
+      });
+      if (state.trips.length) {
+        if (!currentTripId || !state.trips.find(t => t.id === currentTripId)) {
+          currentTripId = state.trips[0].id;
+        }
+        sel.value = currentTripId;
+      } else {
+        currentTripId = null;
+      }
+      refreshParticipantsUI();
+      refreshSplitRows();
+      refreshExpensesUI();
+      refreshBalancesUI();
+      refreshOverview();
+    }
+
+    function refreshTripsUI() {
+      const container = document.getElementById("tripsList");
+      container.innerHTML = "";
+      
+      if (state.trips.length === 0) {
+        container.innerHTML = '<div class="muted">No trips yet. Create your first trip above.</div>';
+        return;
+      }
+      
+      state.trips.forEach(trip => {
+        const expenses = state.expenses[trip.id] || [];
+        const participants = state.participants[trip.id] || [];
+        const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+        
+        const card = document.createElement("div");
+        card.className = "trip-card";
+        card.innerHTML = `
+          <div class="trip-card-header">
+            <div class="trip-card-name">${trip.name}</div>
+            <div class="trip-card-currency">${trip.currency}</div>
+          </div>
+          <div class="trip-card-details">
+            <div class="trip-card-stat">
+              <div class="trip-card-value">${expenses.length}</div>
+              <div class="trip-card-label">Expenses</div>
+            </div>
+            <div class="trip-card-stat">
+              <div class="trip-card-value">${participants.length}</div>
+              <div class="trip-card-label">People</div>
+            </div>
+            <div class="trip-card-stat">
+              <div class="trip-card-value">${totalExpenses.toFixed(2)}</div>
+              <div class="trip-card-label">Total</div>
+            </div>
+          </div>
+        `;
+        
+        card.addEventListener('click', () => {
+          currentTripId = trip.id;
+          document.getElementById('tripSelect').value = trip.id;
+          document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+          document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+          document.querySelector('[data-tab="overview"]').classList.add('active');
+          document.getElementById('overview-tab').classList.add('active');
+          refreshParticipantsUI();
+          refreshSplitRows();
+          refreshExpensesUI();
+          refreshBalancesUI();
+          refreshOverview();
+        });
+        
+        container.appendChild(card);
+      });
+    }
+
+    function refreshParticipantsUI() {
+      const ul = document.getElementById("participantsList");
+      const payerSel = document.getElementById("expPayer");
+      const editPayerSel = document.getElementById("editExpPayer");
+      ul.innerHTML = "";
+      payerSel.innerHTML = "";
+      editPayerSel.innerHTML = "";
+      if (!currentTripId) return;
+      
+      const people = state.participants[currentTripId] || [];
+      if (people.length === 0) {
+        ul.innerHTML = '<div class="muted">No participants added yet</div>';
+      }
+      
+      people.forEach(p => {
+        const item = document.createElement("div");
+        item.className = "participant-item";
+        item.innerHTML = `
+          <span>${p.name}</span>
+          <button type="button" title="Remove participant">
+            <i class="fas fa-times"></i>
+          </button>
+        `;
+        item.querySelector("button").onclick = () => removeParticipant(currentTripId, p.id);
+        ul.appendChild(item);
+
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = p.name;
+        payerSel.appendChild(opt);
+        
+        const editOpt = document.createElement("option");
+        editOpt.value = p.id;
+        editOpt.textContent = p.name;
+        editPayerSel.appendChild(editOpt);
+      });
+    }
+
+    function refreshSplitRows(containerId = "splitRows", summaryId = "splitSummary", amountId = "expAmt", typeId = "expSplitType") {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      if (!currentTripId) return;
+      const type = document.getElementById(typeId).value;
+      const people = state.participants[currentTripId] || [];
+      
+      if (people.length === 0) {
+        container.innerHTML = '<div class="muted">Add participants first to configure expense splitting</div>';
+        return;
+      }
+      
+      people.forEach(p => {
+        const row = document.createElement("div");
+        row.className = "split-row";
+        row.dataset.pid = p.id;
+        
+        const label = document.createElement("label");
+        label.textContent = p.name;
+        
+        let input = document.createElement("input");
+        input.type = "number";
+        input.step = "0.01";
+        input.min = "0";
+        
+        switch(type) {
+          case "equal":
+            input.disabled = true;
+            input.value = "1";
+            input.placeholder = "Equal";
+            break;
+          case "shares":
+            input.placeholder = "Shares (e.g., 2)";
+            input.value = "1";
+            break;
+          case "percent":
+            input.placeholder = "Percentage (e.g., 50)";
+            break;
+          case "exact":
+            input.placeholder = "Exact amount";
+            break;
+        }
+        
+        row.appendChild(label);
+        row.appendChild(input);
+        container.appendChild(row);
+      });
+      updateSplitSummary(summaryId, amountId, containerId);
+    }
+
+    function getSplitEntries(containerId = "splitRows") {
+      const type = document.getElementById("expSplitType").value;
+      const entries = [];
+      const rows = document.querySelectorAll(`#${containerId} .split-row`);
+      rows.forEach(r => {
+        const pid = r.dataset.pid;
+        const val = parseFloat(r.querySelector("input").value);
+        entries.push({ participant_id: pid, value: isNaN(val) ? 0 : val });
+      });
+      return { type, entries };
+    }
+
+    function updateSplitSummary(summaryId = "splitSummary", amountId = "expAmt", containerId = "splitRows") {
+      const summary = document.getElementById(summaryId);
+      const amt = parseFloat(document.getElementById(amountId).value || "0");
+      const people = state.participants[currentTripId] || [];
+      const { type, entries } = getSplitEntries(containerId);
+      if (!people.length || !amt) {
+        summary.innerHTML = '<div class="muted">Enter an amount to see split details</div>';
+        return;
+      }
+
+      let html = "";
+      if (type === "equal") {
+        const per = amt / people.length;
+        html = `<strong>Equal split:</strong> ${people.length} people → <strong>${per.toFixed(2)}</strong> each`;
+      } else if (type === "shares") {
+        const sumShares = entries.reduce((s, e) => s + (e.value || 0), 0);
+        if (sumShares <= 0) {
+          html = '<span class="danger">Enter positive share weights.</span>';
+        } else {
+          const parts = entries.map(e => {
+            const shareAmt = amt * (e.value / sumShares);
+            const name = (people.find(p => p.id === e.participant_id) || {}).name || "?";
+            return `${name}: <strong>${shareAmt.toFixed(2)}</strong> (${e.value} share${e.value !== 1 ? 's' : ''})`;
+          });
+          html = `<strong>Shares total:</strong> ${sumShares}<br><strong>Allocations:</strong> ${parts.join(", ")}`;
+        }
+      } else if (type === "percent") {
+        const sumPct = entries.reduce((s, e) => s + (e.value || 0), 0);
+        const parts = entries.map(e => {
+          const name = (people.find(p => p.id === e.participant_id) || {}).name || "?";
+          const v = e.value || 0;
+          return `${name}: <strong>${(amt * v / 100).toFixed(2)}</strong> (${v.toFixed(2)}%)`;
+        });
+        html = `<strong>Percent total:</strong> ${sumPct.toFixed(2)}%<br><strong>Allocations:</strong> ${parts.join(", ")}`;
+      } else if (type === "exact") {
+        const sumAmt = entries.reduce((s, e) => s + (e.value || 0), 0);
+        const diff = Math.abs(sumAmt - amt);
+        const parts = entries.map(e => {
+          const name = (people.find(p => p.id === e.participant_id) || {}).name || "?";
+          const v = e.value || 0;
+          return `${name}: <strong>${v.toFixed(2)}</strong>`;
+        });
+        
+        html = `<strong>Exact total:</strong> ${sumAmt.toFixed(2)}`;
+        if (diff > 0.01) {
+          html += ` <span class="danger">(Difference: ${diff.toFixed(2)})</span>`;
+        }
+        html += `<br><strong>Allocations:</strong> ${parts.join(", ")}`;
+      }
+      summary.innerHTML = html;
+    }
+
+    function refreshExpensesUI() {
+      const tbody = document.getElementById("expensesTbody");
+      const recentTbody = document.getElementById("recent-expenses");
+      tbody.innerHTML = "";
+      recentTbody.innerHTML = "";
+      
+      if (!currentTripId) {
+        tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>No trip selected</td></tr>";
+        recentTbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>No trip selected</td></tr>";
+        return;
+      }
+      
+      const expenses = state.expenses[currentTripId] || [];
+      const people = state.participants[currentTripId] || [];
+      
+      if (expenses.length === 0) {
+        tbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>No expenses yet</td></tr>";
+        recentTbody.innerHTML = "<tr><td colspan='6' style='text-align: center;'>No expenses yet</td></tr>";
+        return;
+      }
+      
+      // Show only 5 most recent expenses in overview
+      const recentExpenses = [...expenses].slice(0, 5);
+      
+      recentExpenses.forEach(e => {
+        const payer = people.find(p => p.id === e.payer_id)?.name || "Unknown";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${e.date || ""}</td>
+          <td>${e.desc}</td>
+          <td>${e.amount.toFixed(2)}</td>
+          <td>${payer}</td>
+          <td><span class="pill ${e.split_type}">${e.split_type}</span></td>
+          <td class="action-buttons">
+            <button class="btn-icon secondary edit-expense" data-id="${e.id}"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon danger delete-expense" data-id="${e.id}"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        recentTbody.appendChild(tr);
+      });
+      
+      expenses.forEach(e => {
+        const payer = people.find(p => p.id === e.payer_id)?.name || "Unknown";
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${e.date || ""}</td>
+          <td>${e.desc}</td>
+          <td>${e.amount.toFixed(2)}</td>
+          <td>${payer}</td>
+          <td><span class="pill ${e.split_type}">${e.split_type}</span></td>
+          <td class="action-buttons">
+            <button class="btn-icon secondary edit-expense" data-id="${e.id}"><i class="fas fa-edit"></i></button>
+            <button class="btn-icon danger delete-expense" data-id="${e.id}"><i class="fas fa-trash"></i></button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      
+      // Add event listeners for edit and delete buttons
+      document.querySelectorAll('.edit-expense').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const expenseId = e.currentTarget.dataset.id;
+          openEditExpenseModal(expenseId);
+        });
+      });
+      
+      document.querySelectorAll('.delete-expense').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const expenseId = e.currentTarget.dataset.id;
+          deleteExpense(currentTripId, expenseId);
+        });
+      });
+    }
+
+    function openEditExpenseModal(expenseId) {
+      if (!currentTripId) return;
+      
+      const expense = state.expenses[currentTripId].find(e => e.id === expenseId);
+      if (!expense) return;
+      
+      editingExpenseId = expenseId;
+      
+      // Fill the modal with expense data
+      document.getElementById('editExpDesc').value = expense.desc;
+      document.getElementById('editExpAmt').value = expense.amount;
+      document.getElementById('editExpDate').value = expense.date || '';
+      document.getElementById('editExpPayer').value = expense.payer_id;
+      document.getElementById('editExpSplitType').value = expense.split_type;
+      document.getElementById('editExpCategory').value = expense.category || '';
+      document.getElementById('editExpNote').value = expense.note || '';
+      
+      // Refresh split rows for the modal
+      refreshSplitRows('editSplitRows', 'editSplitSummary', 'editExpAmt', 'editExpSplitType');
+      
+      // Fill the split values
+      if (expense.splits && expense.splits.length) {
+        expense.splits.forEach(split => {
+          const row = document.querySelector(`#editSplitRows .split-row[data-pid="${split.participant_id}"]`);
+          if (row) {
+            row.querySelector('input').value = split.value;
+          }
+        });
+      }
+      
+      // Update the summary
+      updateSplitSummary('editSplitSummary', 'editExpAmt', 'editSplitRows');
+      
+      // Show the modal
+      document.getElementById('editExpenseModal').style.display = 'flex';
+    }
+
+    function closeEditExpenseModal() {
+      document.getElementById('editExpenseModal').style.display = 'none';
+      editingExpenseId = null;
+    }
+
+    function refreshBalancesUI() {
+      const ulB = document.getElementById("balancesList");
+      const settlementCards = document.getElementById("settlementCards");
+      ulB.innerHTML = "";
+      settlementCards.innerHTML = "";
+      
+      if (!currentTripId) {
+        ulB.innerHTML = "<li class='muted'>No trip selected</li>";
+        settlementCards.innerHTML = "<div class='muted'>No trip selected</div>";
+        return;
+      }
+      
+      const { participants, bal } = computeBalances(currentTripId);
+      
+      if (participants.length === 0) {
+        ulB.innerHTML = "<li class='muted'>Add participants to see balances</li>";
+        settlementCards.innerHTML = "<div class='muted'>Add participants to see settlements</div>";
+        return;
+      }
+      
+      participants.forEach((p, i) => {
+        const li = document.createElement("li");
+        li.className = "balance-item";
+        
+        const balanceClass = bal[i] > 0 ? "balance-positive" : bal[i] < 0 ? "balance-negative" : "";
+        const sign = bal[i] > 0 ? "+" : "";
+        
+        li.innerHTML = `
+          <strong>${p.name}:</strong> 
+          <span class="${balanceClass}">${sign}${bal[i].toFixed(2)}</span>
+        `;
+        ulB.appendChild(li);
+      });
+      
+      const names = participants.map(p => p.name);
+      const settlements = greedySettlements(bal.slice(), names);
+      
+      if (settlements.length === 0) {
+        settlementCards.innerHTML = "<div class='muted'>All balances are settled</div>";
+        return;
+      }
+      
+      settlements.forEach(settlement => {
+        const card = document.createElement("div");
+        card.className = "settlement-card";
+        
+        // Get first letters for avatars
+        const fromInitial = settlement.from.charAt(0).toUpperCase();
+        const toInitial = settlement.to.charAt(0).toUpperCase();
+        
+        card.innerHTML = `
+          <div class="settlement-header">
+            <div class="settlement-title">Settlement</div>
+            <div class="settlement-amount">${settlement.amount}</div>
+          </div>
+          <div class="settlement-parties">
+            <div class="settlement-from">
+              <div class="party-avatar">${fromInitial}</div>
+              <div class="party-name">${settlement.from}</div>
+            </div>
+            <div class="settlement-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+            <div class="settlement-to">
+              <div class="party-avatar">${toInitial}</div>
+              <div class="party-name">${settlement.to}</div>
+            </div>
+          </div>
+          <div class="settlement-footer">
+            <i class="fas fa-info-circle"></i> ${settlement.from} pays ${settlement.to} ${settlement.amount}
+          </div>
+        `;
+        settlementCards.appendChild(card);
+      });
+    }
+
+    function refreshOverview() {
+      if (!currentTripId) {
+        document.getElementById("total-expenses").textContent = "0.00";
+        document.getElementById("participants-count").textContent = "0";
+        document.getElementById("outstanding-amount").textContent = "0.00";
+        document.getElementById("expenses-count").textContent = "0 expenses";
+        return;
+      }
+      
+      const expenses = state.expenses[currentTripId] || [];
+      const participants = state.participants[currentTripId] || [];
+      const { bal } = computeBalances(currentTripId);
+      
+      // Calculate total expenses
+      const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
+      document.getElementById("total-expenses").textContent = totalExpenses.toFixed(2);
+      document.getElementById("expenses-count").textContent = `${expenses.length} expense${expenses.length !== 1 ? 's' : ''}`;
+      
+      // Participants count
+      document.getElementById("participants-count").textContent = participants.length;
+      
+      // Calculate outstanding amount (sum of positive balances)
+      const outstanding = bal.reduce((sum, b) => b > 0 ? sum + b : sum, 0);
+      document.getElementById("outstanding-amount").textContent = outstanding.toFixed(2);
+    }
+
+    // Initialize the app
+    function init() {
+      // Set today's date as default for expense date
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById("expDate").value = today;
+      document.getElementById("editExpDate").value = today;
+      
+      // Check if user is already logged in
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
+          currentUser = session.user;
+          showAppUI();
+          loadUserData();
+        } else {
+          showLoginUI();
+        }
+      });
+      
+      // Listen for auth changes
+      supabase.auth.onAuthStateChange((event, session) => {
+        if (event === 'SIGNED_IN' && session) {
+          currentUser = session.user;
+          showAppUI();
+          loadUserData();
+        } else if (event === 'SIGNED_OUT') {
+          currentUser = null;
+          showLoginUI();
+        }
+      });
+    }
+
+    // Event wiring
+    document.getElementById("loginBtn").addEventListener("click", () => {
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+      login(email, password);
+    });
+
+    document.getElementById("registerBtn").addEventListener("click", () => {
+      const name = document.getElementById("registerName").value;
+      const email = document.getElementById("registerEmail").value;
+      const password = document.getElementById("registerPassword").value;
+      register(name, email, password);
+    });
+
+    document.getElementById("showRegister").addEventListener("click", (e) => {
+      e.preventDefault();
+      showRegisterForm();
+    });
+
+    document.getElementById("showLogin").addEventListener("click", (e) => {
+      e.preventDefault();
+      showLoginForm();
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", logout);
+
+    document.getElementById("addTripBtn").addEventListener("click", () => {
+      const name = document.getElementById("tripName").value.trim();
+      const curr = document.getElementById("tripCurrency").value.trim() || "INR";
+      if (!name) {
+        showNotification("Please enter a trip name", "error");
+        return;
+      }
+      addTrip(name, curr);
+    });
+
+    document.getElementById("tripSelect").addEventListener("change", (e) => {
+      currentTripId = e.target.value;
+      refreshParticipantsUI();
+      refreshSplitRows();
+      refreshExpensesUI();
+      refreshBalancesUI();
+      refreshOverview();
+    });
+
+    document.getElementById("deleteTripBtn").addEventListener("click", () => {
+      if (currentTripId) deleteTrip(currentTripId);
+    });
+
+    document.getElementById("addParticipantBtn").addEventListener("click", () => {
+      if (!currentTripId) {
+        showNotification("Please select or create a trip first", "error");
+        return;
+      }
+      const name = document.getElementById("participantName").value.trim();
+      if (!name) {
+        showNotification("Please enter a participant name", "error");
+        return;
+      }
+      addParticipant(currentTripId, name);
+    });
+
+    document.getElementById("expSplitType").addEventListener("change", () => refreshSplitRows());
+    document.getElementById("expAmt").addEventListener("input", () => updateSplitSummary());
+    document.getElementById("splitRows").addEventListener("input", () => updateSplitSummary());
+
+    // Modal event listeners
+    document.getElementById("editExpSplitType").addEventListener("change", () => refreshSplitRows('editSplitRows', 'editSplitSummary', 'editExpAmt', 'editExpSplitType'));
+    document.getElementById("editExpAmt").addEventListener("input", () => updateSplitSummary('editSplitSummary', 'editExpAmt', 'editSplitRows'));
+    document.getElementById("editSplitRows").addEventListener("input", () => updateSplitSummary('editSplitSummary', 'editExpAmt', 'editSplitRows'));
+
+    document.getElementById("addExpenseBtn").addEventListener("click", () => {
+      if (!currentTripId) {
+        showNotification("Please select or create a trip first", "error");
+        return;
+      }
+      const desc = document.getElementById("expDesc").value.trim();
+      const amt = parseFloat(document.getElementById("expAmt").value);
+      const date = document.getElementById("expDate").value;
+      const payerId = document.getElementById("expPayer").value;
+      const splitType = document.getElementById("expSplitType").value;
+      const category = document.getElementById("expCategory").value.trim();
+      const note = document.getElementById("expNote").value.trim();
+      const people = state.participants[currentTripId] || [];
+      
+      if (!desc) {
+        showNotification("Please enter an expense description", "error");
+        return;
+      }
+      if (!amt || amt <= 0) {
+        showNotification("Please enter a valid amount", "error");
+        return;
+      }
+      if (!payerId) {
+        showNotification("Please select a payer", "error");
+        return;
+      }
+      if (!people.length) {
+        showNotification("Please add participants first", "error");
+        return;
+      }
+
+      // Build splits based on UI
+      const { entries } = getSplitEntries();
+      let splits = [];
+      if (splitType === "equal") {
+        splits = people.map(p => ({ participant_id: p.id, value: 1 })); // value ignored for equal
+      } else {
+        splits = entries;
+      }
+
+      // Validate percent/exact totals
+      if (splitType === "percent") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (Math.abs(total - 100) > 0.01) {
+          showNotification("Percent split must total 100%", "error");
+          return;
+        }
+      }
+      if (splitType === "exact") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (Math.abs(total - amt) > 0.01) {
+          showNotification("Exact amounts must sum to total amount", "error");
+          return;
+        }
+      }
+      if (splitType === "shares") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (total <= 0) {
+          showNotification("Shares must sum to a positive number", "error");
+          return;
+        }
+      }
+
+      addExpense(currentTripId, { desc, amount: amt, date, payer_id: payerId, split_type: splitType, splits, category, note });
+    });
+
+    document.getElementById("saveExpenseBtn").addEventListener("click", () => {
+      if (!currentTripId || !editingExpenseId) return;
+      
+      const desc = document.getElementById("editExpDesc").value.trim();
+      const amt = parseFloat(document.getElementById("editExpAmt").value);
+      const date = document.getElementById("editExpDate").value;
+      const payerId = document.getElementById("editExpPayer").value;
+      const splitType = document.getElementById("editExpSplitType").value;
+      const category = document.getElementById("editExpCategory").value.trim();
+      const note = document.getElementById("editExpNote").value.trim();
+      const people = state.participants[currentTripId] || [];
+      
+      if (!desc) {
+        showNotification("Please enter an expense description", "error");
+        return;
+      }
+      if (!amt || amt <= 0) {
+        showNotification("Please enter a valid amount", "error");
+        return;
+      }
+      if (!payerId) {
+        showNotification("Please select a payer", "error");
+        return;
+      }
+      if (!people.length) {
+        showNotification("Please add participants first", "error");
+        return;
+      }
+
+      // Build splits based on UI
+      const entries = [];
+      const rows = document.querySelectorAll("#editSplitRows .split-row");
+      rows.forEach(r => {
+        const pid = r.dataset.pid;
+        const val = parseFloat(r.querySelector("input").value);
+        entries.push({ participant_id: pid, value: isNaN(val) ? 0 : val });
+      });
+      
+      let splits = [];
+      if (splitType === "equal") {
+        splits = people.map(p => ({ participant_id: p.id, value: 1 })); // value ignored for equal
+      } else {
+        splits = entries;
+      }
+
+      // Validate percent/exact totals
+      if (splitType === "percent") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (Math.abs(total - 100) > 0.01) {
+          showNotification("Percent split must total 100%", "error");
+          return;
+        }
+      }
+      if (splitType === "exact") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (Math.abs(total - amt) > 0.01) {
+          showNotification("Exact amounts must sum to total amount", "error");
+          return;
+        }
+      }
+      if (splitType === "shares") {
+        const total = splits.reduce((s, x) => s + (x.value || 0), 0);
+        if (total <= 0) {
+          showNotification("Shares must sum to a positive number", "error");
+          return;
+        }
+      }
+
+      updateExpense(currentTripId, editingExpenseId, { desc, amount: amt, date, payer_id: payerId, split_type: splitType, splits, category, note });
+      closeEditExpenseModal();
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", closeEditExpenseModal);
+    document.querySelector(".modal-close").addEventListener("click", closeEditExpenseModal);
+
+    // Close modal when clicking outside
+    window.addEventListener("click", (event) => {
+      const modal = document.getElementById("editExpenseModal");
+      if (event.target === modal) {
+        closeEditExpenseModal();
+      }
+    });
+
+    // Tab switching functionality
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        // Remove active class from all tabs and contents
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+        
+        // Add active class to clicked tab
+        btn.classList.add("active");
+        
+        // Show corresponding content
+        const tabId = btn.getAttribute("data-tab");
+        document.getElementById(`${tabId}-tab`).classList.add("active");
+      });
+    });
+
+    // Initialize the app
+    init();
+  </script>
+</body>
+</html>
